@@ -1,0 +1,29 @@
+version: "3.8"
+
+services:
+
+  influxdb:
+    image: influxdb:2.7
+    container_name: influxdb
+    ports:
+      - "8086:8086"
+    volumes:
+      - ./influx:/var/lib/influxdb2
+
+  backend:
+    build: ./backend
+    container_name: backend
+    ports:
+      - "4001:4000"
+    env_file:
+      - ./backend/.env
+    depends_on:
+      - influxdb
+
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend

@@ -1,0 +1,38 @@
+Token: HFzTRh80CHvetKwmjTlFuIjJOm1pGDt_Zpea7YV03IXvh6JD_vIK6hsWi2BfQYSfmHYv2cL-qE1Y_2gdo-dFWw==
+
+Restart InfluxDB (Docker):
+docker start influxdb
+
+Restart the Backend:
+npm run dev
+
+Restart the frontend:
+npm start
+
+Docker for Cams (project root):
+docker run --rm -it \
+  -p 8554:8554 \
+  -p 8889:8889 \
+  -p 8189:8189/udp \
+  --mount type=bind,source="$(pwd)/backend/mediamtx.yml",target=/mediamtx.yml \
+  bluenviron/mediamtx
+
+  Cam1 (backend):
+  ffmpeg -re -stream_loop -1 -i sample1.mp4 \
+  -map 0:v:0 -c:v libx264 -preset veryfast -tune zerolatency \
+  -pix_fmt yuv420p -an -rtsp_transport tcp \
+  -f rtsp rtsp://localhost:8554/cam1
+
+Cam2 (backend):
+ffmpeg -re -stream_loop -1 -i sample2.mp4 \
+  -map 0:v:0 -c:v libx264 -preset veryfast -tune zerolatency \
+  -pix_fmt yuv420p -an -rtsp_transport tcp \
+  -f rtsp rtsp://localhost:8554/cam2
+
+Cam3 (backend):
+ffmpeg -re -stream_loop -1 -i sample3.mp4 \
+  -map 0:v:0 -c:v libx264 -preset veryfast -tune zerolatency \
+  -pix_fmt yuv420p -an -rtsp_transport tcp \
+  -f rtsp rtsp://localhost:8554/cam3
+
+  rtsp: 234 main, 234 and 235: sides

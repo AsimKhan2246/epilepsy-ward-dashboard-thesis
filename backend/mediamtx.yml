@@ -1,0 +1,13 @@
+webrtc: true
+webrtcAddress: :8889
+rtsp: true
+rtspAddress: :8554
+
+paths:
+  cam1:
+    source: rtsp://admin:johannescam24!@192.168.0.234:554/Streaming/Channels/101
+    sourceProtocol: tcp
+  cam2:
+    source: publisher
+  cam3:
+    source: publisher
