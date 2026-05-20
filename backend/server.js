@@ -45,7 +45,7 @@ app.get("/api/streams/:patientId", (req, res) => {
   res.json(streams);
 });
 
-const PATIENT_ID = "p001";
+const PATIENT_ID = process.env.PATIENT_ID || "patient_001";
 
 // setInterval(async () => {
 //   try {

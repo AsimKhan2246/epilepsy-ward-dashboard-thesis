@@ -1,0 +1,129 @@
+import React from "react";
+
+/*
+ * Legacy helpers preserved from the original monolithic App.js.
+ * They were not referenced by the active dashboard after the split,
+ * but are kept here so no original code is lost during handover.
+ */
+
+function clsx(...p) {
+  return p.filter(Boolean).join(" ");
+}
+
+const VITALS_INTERVAL_MS = 3500;
+
+function getCameraStreamsLocal() {
+  return [
+    { id: "cam-bed", label: "Main Bed", src: "/videos/cam-bed.mp4" },
+    { id: "cam-face", label: "Face", src: "/videos/cam-face.mp4" },
+    { id: "cam-wide", label: "Room Wide", src: "/videos/cam-wide.mp4" },
+  ];
+}
+
+function getVitalsTickSlow(prevVitals, prevStatus) {
+  const now = Date.now();
+
+  const nextStatus = {
+    hr: { ...prevStatus.hr, lastUpdated: now },
+    spo2: { ...prevStatus.spo2, lastUpdated: now },
+    temp: { ...prevStatus.temp, lastUpdated: now },
+  };
+
+  const updateStatus = (key) => {
+    const st = nextStatus[key];
+    const r = Math.random();
+    if (r < 0.005) st.connected = false; // rare disconnect
+    if (r >= 0.005 && r < 0.02) st.unstable = true; // rare instability
+    if (r > 0.97) {
+      st.connected = true;
+      st.unstable = false;
+    }
+  };
+
+  updateStatus("hr");
+  updateStatus("spo2");
+  updateStatus("temp");
+
+  const base = {
+    hr: prevVitals.hr ?? 72,
+    spo2: prevVitals.spo2 ?? 98,
+    temp: prevVitals.temp ?? 36.8,
+  };
+
+  const drift = {
+    hr: Math.max(
+      50,
+      Math.min(
+        130,
+        base.hr + (Math.random() < 0.6 ? 0 : Math.random() < 0.5 ? -1 : 1)
+      )
+    ),
+    spo2: Math.max(
+      85,
+      Math.min(
+        100,
+        base.spo2 + (Math.random() < 0.7 ? 0 : Math.random() < 0.5 ? -1 : 1)
+      )
+    ),
+    temp: Number(
+      (
+        base.temp +
+        (Math.random() < 0.85 ? 0 : Math.random() < 0.5 ? -0.1 : 0.1)
+      ).toFixed(1)
+    ),
+  };
+
+  const nextVitals = {
+    hr: nextStatus.hr.connected ? drift.hr : base.hr,
+    spo2: nextStatus.spo2.connected ? drift.spo2 : base.spo2,
+    temp: nextStatus.temp.connected ? drift.temp : base.temp,
+  };
+
+  return { nextVitals, nextStatus };
+}
+
+function catmullRomToBezierPathTension(points, tension = 0.8) {
+  if (!points || points.length < 2) return "";
+
+  const pts = [points[0], ...points, points[points.length - 1]];
+  let d = `M ${pts[1].x.toFixed(2)} ${pts[1].y.toFixed(2)}`;
+
+  // Convert segment by segment
+  for (let i = 1; i < pts.length - 2; i++) {
+    const p0 = pts[i - 1];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[i + 2];
+
+    // Tension scales handle lengths
+    const t = tension;
+
+    const c1x = p1.x + ((p2.x - p0.x) / 6) * t;
+    const c1y = p1.y + ((p2.y - p0.y) / 6) * t;
+
+    const c2x = p2.x - ((p3.x - p1.x) / 6) * t;
+    const c2y = p2.y - ((p3.y - p1.y) / 6) * t;
+
+    d += ` C ${c1x.toFixed(2)} ${c1y.toFixed(2)}, ${c2x.toFixed(
+      2
+    )} ${c2y.toFixed(2)}, ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
+  }
+
+  return d;
+}
+
+function CameraVideoTile({ label, src, onClick, isMain }
+
+function TrendRowCompact({ label, value, data }
+
+function SparklineBehance({ data = [], variant = "hr" }
+
+export {
+  VITALS_INTERVAL_MS,
+  getCameraStreamsLocal,
+  getVitalsTickSlow,
+  catmullRomToBezierPath,
+  CameraVideoTile,
+  TrendRowCompact,
+  Sparkline,
+};
